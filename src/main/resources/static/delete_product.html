@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Product</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .container {
+            width: 400px;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 15px 0;
+        }
+
+        button {
+            background: red;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Delete Product</h2>
+    <a href="/product_management.html" target="_parent">Back</a>
+</header>
+
+<div class="container">
+
+    <input type="number" id="id" placeholder="Enter Product ID">
+
+    <button onclick="deleteProduct()">Delete Product</button>
+
+    <p id="msg"></p>
+
+</div>
+
+<script>
+    async function deleteProduct() {
+
+        const id = document.getElementById("id").value;
+
+        const response = await fetch(`/deleteProduct/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.text();
+
+        document.getElementById("msg").innerText = result;
+    }
+</script>
+
+</body>
+</html>

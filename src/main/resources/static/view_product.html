@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Product</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 500px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e0f2fe;
+            border-radius: 10px;
+        }
+
+        .product-img {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>View Product</h2>
+    <a href="/customer-home.html">Back</a>
+</header>
+
+<div class="container">
+
+    <h2>Search Product</h2>
+
+    <input type="number" id="id" placeholder="Enter Product ID" />
+
+    <button onclick="viewProductByInput()">Search</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+
+async function fetchProduct(id) {
+
+    const res = await fetch(`/viewProduct/${id}`);
+
+    if (!res.ok) {
+        document.getElementById("result").innerHTML = "Product not found";
+        return;
+    }
+
+    const p = await res.json();
+
+    document.getElementById("result").innerHTML = `
+        <div class="result">
+            <p><b>ID:</b> ${p.id}</p>
+            <p><b>Name:</b> ${p.name}</p>
+            <p><b>Description:</b> ${p.description}</p>
+            <p><b>Price:</b> ${p.price}</p>
+
+            <p><b>Photo:</b></p>
+            <img class="product-img" src="${p.photoUrl}" />
+        </div>
+    `;
+}
+
+
+function viewProductByInput() {
+    const id = document.getElementById("id").value;
+    fetchProduct(id);
+}
+
+
+window.onload = function () {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    if (id) {
+        fetchProduct(id);
+    }
+};
+
+</script>
+
+</body>
+</html>

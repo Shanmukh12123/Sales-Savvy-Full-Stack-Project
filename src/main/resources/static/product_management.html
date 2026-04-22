@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+        }
+
+        /* LEFT SIDEBAR */
+        .sidebar {
+            width: 220px;
+            background: #1e293b;
+            color: white;
+            padding-top: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+        }
+
+        .menu button {
+            width: 100%;
+            background: none;
+            border: none;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .menu button:hover {
+            background: #334155;
+        }
+
+        /* RIGHT SIDE */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #4f46e5;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 22px;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* WELCOME SCREEN */
+        .welcome {
+            display: flex;
+            flex-direction: column;   
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            font-size: 28px;
+            color: #334155;
+            gap: 20px;
+        }
+        .welcome-img {
+            width: 600px;
+            max-width: 90%;
+            border-radius: 12px;
+        }
+        .welcome h2 {
+           font-size: 32px;
+           font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<!-- LEFT -->
+<div class="sidebar">
+    <h2>Admin</h2>
+
+    <div class="menu">
+        <button onclick="loadPage('/add_product.html')">Add Product</button>
+        <button onclick="loadPage('/update_product.html')">Update Product</button>
+        <button onclick="loadPage('/delete_product.html')">Delete Product</button>
+        <button onclick="loadPage('/view_product.html')">View Product</button>
+        <button onclick="loadPage('/view_all_products.html')">View All</button>
+    </div>
+</div>
+
+<!-- RIGHT -->
+<div class="content">
+
+    <div class="header">
+        Product Management Dashboard
+    </div>
+
+    <!-- DEFAULT WELCOME -->
+    <div id="welcomeScreen" class="welcome">
+         <h2>Welcome to Admin Dashboard</h2>
+         <img 
+         src="https://themefisher.com/blog-thumb/e-commerce-website-admin-panel-templates.webp"
+         class="welcome-img"
+         />
+    </div>
+
+    <!-- IFRAME -->
+    <iframe id="frame" style="display:none;"></iframe>
+
+</div>
+
+<script>
+function loadPage(page) {
+    // hide welcome
+    document.getElementById("welcomeScreen").style.display = "none";
+
+    // show iframe
+    const frame = document.getElementById("frame");
+    frame.style.display = "block";
+
+    // load page
+    frame.src = page;
+}
+</script>
+
+</body>
+</html>

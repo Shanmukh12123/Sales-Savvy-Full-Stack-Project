@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Product</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg, #c7d2fe, #e0e7ff);
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .box {
+            width: 420px;
+            margin: 50px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        a {
+            color: white;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Add Product</h2>
+    <a href="/product_management.html" target="_parent">Back</a>
+</header>
+
+<div class="box">
+
+    <input type="text" id="name" placeholder="Product Name">
+    <textarea id="description" placeholder="Description"></textarea>
+    <input type="number" id="price" placeholder="Price">
+    <input type="text" id="photoUrl" placeholder="Photo URL">
+
+    <button onclick="addProduct()">Add Product</button>
+
+    <p id="msg"></p>
+
+</div>
+
+<script>
+
+    
+    const token = localStorage.getItem("token");
+    if (!token) {
+        window.location.href = "/admin-login.html";
+    }
+
+    async function addProduct() {
+
+        const product = {
+            name: document.getElementById("name").value,
+            description: document.getElementById("description").value,
+            price: parseInt(document.getElementById("price").value),
+            photoUrl: document.getElementById("photoUrl").value
+        };
+
+        const response = await fetch("/addProduct", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token   
+            },
+            body: JSON.stringify(product)
+        });
+
+        if (!response.ok) {
+            document.getElementById("msg").innerText = "Error adding product";
+            return;
+        }
+
+        const result = await response.text();
+
+        document.getElementById("msg").innerText = result;
+    }
+</script>
+
+</body>
+</html>
