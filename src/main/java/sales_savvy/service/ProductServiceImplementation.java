@@ -10,43 +10,53 @@ import sales_savvy.repository.ProductRepo;
 
 @Service
 public class ProductServiceImplementation implements ProductService {
-	
-	ProductRepo repo;
-	public ProductServiceImplementation(ProductRepo repo) {
-		super();
-		this.repo = repo;
-	}
 
-	@Override
-	public String addProduct(ProductRequestDto prod) {
-		Product p = new Product();                         /// Dto
-		p.setName(prod.getName());
-		p.setDescription(prod.getDescription());
-		p.setPrice(prod.getPrice());                     // Dto
-		p.setPhotoUrl(prod.getPhotoUrl());
-		repo.save(p);
-		return "Product added Successfully";
-	}
+    private final ProductRepo repo;
 
-	@Override
-	public String updateProduct(Product prod) {
-		repo.save(prod);
-		return "Product updated Successfully";
-	}
+    public ProductServiceImplementation(ProductRepo repo) {
+        this.repo = repo;
+    }
 
-	@Override
-	public String deleteProduct(Long prodId) {
-		repo.deleteById(prodId);
-		return "Product deleted Successfully";
-	}
+    @Override
+    public String addProduct(ProductRequestDto prod) {
 
-	@Override
-	public Product viewProduct(Long prodId) {
-		return repo.findById(prodId).get();
-	}
+        Product p = new Product();
 
-	@Override
-	public List<Product> viewAllProducts() {
-		return repo.findAll();
-	}
+        p.setName(prod.getName());
+        p.setDescription(prod.getDescription());
+
+        p.setPrice(prod.getPrice());
+
+        p.setStock(prod.getStock());
+        p.setCategory(prod.getCategory());
+
+        p.setImageUrl(prod.getPhotoUrl());
+
+        repo.save(p);
+
+        return "Product added Successfully";
+    }
+
+    @Override
+    public String updateProduct(Product prod) {
+        repo.save(prod);
+        return "Product updated Successfully";
+    }
+
+    @Override
+    public String deleteProduct(Long prodId) {
+        repo.deleteById(prodId);
+        return "Product deleted Successfully";
+    }
+
+    @Override
+    public Product viewProduct(Long prodId) {
+        return repo.findById(prodId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+    }
+
+    @Override
+    public List<Product> viewAllProducts() {
+        return repo.findAll();
+    }
 }

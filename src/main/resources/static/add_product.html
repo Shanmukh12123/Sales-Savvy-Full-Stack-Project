@@ -65,6 +65,8 @@
     <textarea id="description" placeholder="Description"></textarea>
     <input type="number" id="price" placeholder="Price">
     <input type="text" id="photoUrl" placeholder="Photo URL">
+    <input type="number" id="stock" placeholder="Stock">
+    <input type="text" id="category" placeholder="Category">
 
     <button onclick="addProduct()">Add Product</button>
 
@@ -73,40 +75,44 @@
 </div>
 
 <script>
+const token = localStorage.getItem("token");
 
-    
-    const token = localStorage.getItem("token");
-    if (!token) {
-        window.location.href = "/admin-login.html";
+if (!token) {
+    window.location.href = "/admin-login.html";
+}
+
+async function addProduct() {
+
+    const product = {
+        name: document.getElementById("name").value,
+        description: document.getElementById("description").value,
+        price: parseFloat(document.getElementById("price").value),
+
+        stock: parseInt(document.getElementById("stock").value),
+        category: document.getElementById("category").value,
+
+        photoUrl: document.getElementById("photoUrl").value
+    };
+
+    console.log(product); 
+
+    const response = await fetch("/addProduct", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify(product)
+    });
+
+    if (!response.ok) {
+        document.getElementById("msg").innerText = "Error adding product";
+        return;
     }
 
-    async function addProduct() {
-
-        const product = {
-            name: document.getElementById("name").value,
-            description: document.getElementById("description").value,
-            price: parseInt(document.getElementById("price").value),
-            photoUrl: document.getElementById("photoUrl").value
-        };
-
-        const response = await fetch("/addProduct", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token   
-            },
-            body: JSON.stringify(product)
-        });
-
-        if (!response.ok) {
-            document.getElementById("msg").innerText = "Error adding product";
-            return;
-        }
-
-        const result = await response.text();
-
-        document.getElementById("msg").innerText = result;
-    }
+    const result = await response.text();
+    document.getElementById("msg").innerText = result;
+}
 </script>
 
 </body>

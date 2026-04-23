@@ -34,16 +34,12 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
-
-            .headers(headers -> headers
-                .frameOptions(frame -> frame.disable())
-            )
-
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+            .headers(headers -> headers.frameOptions(frame -> frame.disable()))
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
             .authorizeHttpRequests(auth -> auth
+
+                // PUBLIC
                 .requestMatchers(
                     "/",
                     "/*.html",
@@ -51,7 +47,18 @@ public class SecurityConfig {
                     "/js/**",
                     "/auth/**"
                 ).permitAll()
-                .anyRequest().permitAll()
+
+                // ✅ PRODUCTS (IMPORTANT FIX)
+                .requestMatchers("/viewAllProducts", "/viewProduct/**").permitAll()
+
+                // ADMIN
+                .requestMatchers("/addProduct", "/updateProduct", "/deleteProduct/**")
+                .hasRole("ADMIN")
+
+                // CART
+                .requestMatchers("/customer/cart/**").hasRole("USER")
+
+                .anyRequest().authenticated()
             )
 
             .authenticationProvider(authenticationProvider)

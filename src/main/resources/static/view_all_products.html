@@ -57,30 +57,41 @@
 
 <script>
 async function load() {
-    const res = await fetch("/viewAllProducts");
-    const data = await res.json();
+    try {
+        const res = await fetch("/viewAllProducts");
+        const data = await res.json();
 
-    let rows = "";
+        console.log("DATA:", data);   
 
-    data.forEach(p => {
-        rows += `
-        <tr>
-            <td>${p.id}</td>
-            <td>${p.name}</td>
-            <td>${p.description}</td>
-            <td>${p.price}</td>
-            <td><img src="${p.photoUrl}" /></td>
-        </tr>`;
-    });
+        let rows = "";
 
-    table.innerHTML = `
-        <table>
+        data.forEach(p => {
+            rows += `
             <tr>
-                <th>ID</th><th>Name</th><th>Description</th><th>Price</th><th>Product Preview</th>
-            </tr>
-            ${rows}
-        </table>
-    `;
+                <td>${p.id}</td>
+                <td>${p.name}</td>
+                <td>${p.description}</td>
+                <td>${p.price}</td>
+                <td><img src="${p.imageUrl}" width="60"/></td>
+            </tr>`;
+        });
+
+        document.getElementById("table").innerHTML = `
+            <table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price</th>
+                    <th>Image</th>
+                </tr>
+                ${rows}
+            </table>
+        `;
+
+    } catch (err) {
+        console.error("ERROR:", err);
+    }
 }
 </script>
 
