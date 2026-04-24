@@ -37,7 +37,7 @@ async function loadProducts() {
           <td>
             <button onclick="viewProduct(${p.id})">View</button>
             <button onclick="addToCart(${p.id})">Add to Cart</button>
-            <button onclick="buyProduct(${p.id})">Buy</button>
+            <button onclick="buyProduct()">Buy</button>
           </td>
         </tr>
       `;
@@ -99,8 +99,58 @@ async function addToCart(productId) {
 }
 
 
-function buyProduct(id) {
-  alert("Buy functionality coming soon for product " + id);
+async function buyProduct() {
+
+    const token = localStorage.getItem("token");
+
+    const res = await fetch("/customer/payment/create-order", {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    });
+
+    const order = await res.json();
+
+    const options = {
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Sales Savvy",
+        description: "Product Purchase",
+        order_id: order.razorpayOrderId,
+
+        handler: async function (response) {
+
+            //Verify Payment
+            const verifyRes = await fetch("/customer/payment/verify", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    localOrderId: order.localOrderId,
+                    razorpayPaymentId: response.razorpay_payment_id,
+                    razorpayOrderId: response.razorpay_order_id,
+                    razorpaySignature: response.razorpay_signature
+                })
+            });
+
+            const result = await verifyRes.text();
+
+            alert(result);
+
+            window.location.reload();
+        },
+
+        theme: {
+            color: "#3b82f6"
+        }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
 }
 
 

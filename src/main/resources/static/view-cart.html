@@ -2,105 +2,192 @@
 <html>
 <head>
     <title>My Cart</title>
+<style>
+	body {
+	  font-family: Arial;
+	  padding: 20px;
+	}
+	table {
+	  width: 100%;
+	  border-collapse: collapse;
+	}
+	th, td {
+	  padding: 10px;
+	  border: 1px solid #ccc;
+	}
+	button {
+	  padding: 6px 10px;
+	  margin: 2px;
+	}
+</style>
 </head>
+
 <body>
 
 <h2>My Cart</h2>
 
-<button onclick="window.location.href='/customer-home.html'">Back</button>
+<button onclick="goBack()">Back</button>
 <button onclick="logout()">Logout</button>
 
-<table border="1" id="cartTable">
-    <thead>
-        <tr>
-            <th>Image</th>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            <th>Subtotal</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody></tbody>
+<table id="cartTable">
+<thead>
+<tr>
+<th>Image</th>
+<th>Name</th>
+<th>Price</th>
+<th>Quantity</th>
+<th>Subtotal</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody></tbody>
 </table>
 
 <h3 id="total"></h3>
 
+<button onclick="buyNow()">Proceed to Buy</button>
+
 <script>
 
+const token = localStorage.getItem("token");
+
+if (!token) {
+  alert("Please login first");
+  window.location.href = "/login.html";
+}
+
 async function loadCart() {
-
-    const token = localStorage.getItem("token");
-
+  try {
     const res = await fetch("/customer/cart", {
-        headers: {
-            "Authorization": "Bearer " + token
-        }
+      headers: { "Authorization": "Bearer " + token }
     });
 
+    if (!res.ok) throw new Error("Failed to load cart");
+
     const data = await res.json();
+
+    if (!data.items || data.items.length === 0) {
+      document.querySelector("#cartTable tbody").innerHTML =
+        "<tr><td colspan='6'>Cart is empty</td></tr>";
+      document.getElementById("total").innerText = "";
+      return;
+    }
 
     let rows = "";
 
     data.items.forEach(item => {
-        rows += `
-        <tr>
-            <td><img src="${item.imageUrl}" width="60"/></td>
-            <td>${item.productName}</td>
-            <td>${item.price}</td>
-            <td>
-                <input type="number" value="${item.quantity}" id="q_${item.cartItemId}">
-            </td>
-            <td>${item.subtotal}</td>
-            <td>
-                <button onclick="updateItem(${item.cartItemId})">Update</button>
-                <button onclick="removeItem(${item.cartItemId})">Remove</button>
-            </td>
-        </tr>
-        `;
+      rows += `
+      <tr>
+        <td><img src="${item.imageUrl}" width="60"/></td>
+        <td>${item.productName}</td>
+        <td>${item.price}</td>
+        <td>
+          <input type="number" value="${item.quantity}" min="1" id="q_${item.cartItemId}">
+        </td>
+        <td>${item.subtotal}</td>
+        <td>
+          <button onclick="updateItem(${item.cartItemId})">Update</button>
+          <button onclick="removeItem(${item.cartItemId})">Remove</button>
+        </td>
+      </tr>`;
     });
 
     document.querySelector("#cartTable tbody").innerHTML = rows;
-    document.getElementById("total").innerText = "Total: ₹ " + data.totalAmount;
+    document.getElementById("total").innerText = "Total: " + data.totalAmount;
+
+  } catch (err) {
+    alert("Error loading cart");
+    console.error(err);
+  }
 }
 
 async function updateItem(id) {
-    const qty = document.getElementById("q_" + id).value;
-    const token = localStorage.getItem("token");
+  const qty = document.getElementById("q_" + id).value;
 
-    await fetch("/customer/cart/" + id, {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-        },
-        body: JSON.stringify({ quantity: parseInt(qty) })
-    });
+  await fetch("/customer/cart/" + id, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({ quantity: parseInt(qty) })
+  });
 
-    loadCart();
+  loadCart();
 }
 
 async function removeItem(id) {
-    const token = localStorage.getItem("token");
+  await fetch("/customer/cart/" + id, {
+    method: "DELETE",
+    headers: { "Authorization": "Bearer " + token }
+  });
 
-    await fetch("/customer/cart/" + id, {
-        method: "DELETE",
-        headers: {
-            "Authorization": "Bearer " + token
-        }
+  loadCart();
+}
+
+async function buyNow() {
+  try {
+    const res = await fetch("/customer/payment/create-order", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token }
     });
 
-    loadCart();
+    if (!res.ok) throw new Error("Order creation failed");
+
+    const order = await res.json();
+
+    const options = {
+      key: order.keyId,
+      amount: order.amount,
+      currency: order.currency,
+      name: "Sales Savvy",
+      description: "Cart Payment",
+      order_id: order.razorpayOrderId,
+
+      handler: async function (response) {
+
+        await fetch("/customer/payment/verify", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            localOrderId: order.localOrderId,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpayOrderId: response.razorpay_order_id,
+            razorpaySignature: response.razorpay_signature
+          })
+        });
+
+        alert("Payment Successful ✅");
+        loadCart();
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+
+  } catch (err) {
+    alert("Payment failed");
+    console.error(err);
+  }
+}
+
+function goBack() {
+  window.location.href = "/customer-home.html";
 }
 
 function logout() {
-    localStorage.clear();
-    window.location.href = "/index.html";
+  localStorage.clear();
+  window.location.href = "/index.html";
 }
 
 loadCart();
 
 </script>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 </body>
 </html>

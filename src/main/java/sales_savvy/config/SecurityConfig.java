@@ -39,7 +39,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // PUBLIC
+              
                 .requestMatchers(
                     "/",
                     "/*.html",
@@ -48,15 +48,16 @@ public class SecurityConfig {
                     "/auth/**"
                 ).permitAll()
 
-                // ✅ PRODUCTS (IMPORTANT FIX)
+               
                 .requestMatchers("/viewAllProducts", "/viewProduct/**").permitAll()
 
-                // ADMIN
+              
                 .requestMatchers("/addProduct", "/updateProduct", "/deleteProduct/**")
                 .hasRole("ADMIN")
 
-                // CART
+            
                 .requestMatchers("/customer/cart/**").hasRole("USER")
+                .requestMatchers("/customer/payment/**").hasRole("USER")
 
                 .anyRequest().authenticated()
             )
